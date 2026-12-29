@@ -488,7 +488,7 @@
 
     <script>
         // Global variables
-        let supabase = null;
+        let supabaseClient = null;
         let isConnected = false;
         const STORAGE_KEY = 'supabase_config';
         
@@ -554,11 +554,11 @@
 
             try {
                 // Create Supabase client
-                supabase = window.supabase.createClient(url, key);
+                supabaseClient = window.supabase.createClient(url, key);
                 
                 // Test connection by fetching data
                 showSetupAlert('🔄 Testing connection...', 'info');
-                const { data, error } = await supabase.from('partners').select('count');
+                const { data, error } = await supabaseClient.from('partners').select('count');
                 
                 if (error) {
                     throw new Error(error.message);
@@ -618,7 +618,7 @@
 
             try {
                 // Check if partner exists
-                const { data: existing, error: checkError } = await supabase
+                const { data: existing, error: checkError } = await supabaseClient
                     .from('partners')
                     .select('*')
                     .eq('email', partner.email)
@@ -628,7 +628,7 @@
                     // Partner exists - increment count
                     const newCount = existing.registration_count + 1;
                     
-                    const { error } = await supabase
+                    const { error } = await supabaseClient
                         .from('partners')
                         .update({
                             registration_count: newCount,
@@ -644,7 +644,7 @@
                     );
                 } else {
                     // Register new partner
-                    const { error } = await supabase
+                    const { error } = await supabaseClient
                         .from('partners')
                         .insert([{
                             ...partner,
@@ -677,7 +677,7 @@
             container.innerHTML = '<div class="loading">Loading partners</div>';
 
             try {
-                const { data: partners, error } = await supabase
+                const { data: partners, error } = await supabaseClient
                     .from('partners')
                     .select('*')
                     .order('created_at', { ascending: false });
@@ -728,7 +728,7 @@
             const container = document.getElementById('statsContainer');
 
             try {
-                const { data: partners, error } = await supabase
+                const { data: partners, error } = await supabaseClient
                     .from('partners')
                     .select('*');
 
