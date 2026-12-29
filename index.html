@@ -511,6 +511,18 @@
                 loadSavedConfig();
             }
         };
+        
+        // Show error in stats container
+        function showStatsError(message) {
+            document.getElementById('statsContainer').innerHTML = 
+                `<div class="empty-state" style="color: #ef4444;">❌ ${message}</div>`;
+        }
+        
+        // Show error in partners container
+        function showPartnersError(message) {
+            document.getElementById('partnersContainer').innerHTML = 
+                `<div class="empty-state" style="color: #ef4444;">❌ ${message}</div>`;
+        }
 
         // Load saved configuration
         function loadSavedConfig() {
@@ -577,7 +589,9 @@
                 }, 10000);
 
             } catch (error) {
-                showSetupAlert('❌ Connection failed: ' + error.message, 'error');
+                console.error('Connection error:', error);
+                showStatsError('Connection failed: ' + error.message);
+                showPartnersError('Connection failed: ' + error.message);
                 isConnected = false;
             }
         }
@@ -742,7 +756,8 @@
                 `;
 
             } catch (error) {
-                container.innerHTML = `<div class="empty-state">❌ Error loading stats</div>`;
+                console.error('Load stats error:', error);
+                container.innerHTML = `<div class="empty-state">❌ Error: ${error.message}<br><br>Check: 1) Table 'partners' exists 2) RLS is disabled</div>`;
             }
         }
 
