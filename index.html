@@ -445,8 +445,13 @@
                     
                     <form id="registrationForm" onsubmit="registerPartner(event)">
                         <div class="form-group">
-                            <label>Full Name <span class="required">*</span></label>
+                            <label>Your Full Name <span class="required">*</span></label>
                             <input type="text" id="name" required placeholder="John Doe">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Your Partner's Name <span class="required">*</span></label>
+                            <input type="text" id="partnerName" required placeholder="Jane Doe">
                         </div>
                         
                         <div class="form-group">
@@ -465,7 +470,7 @@
                         </div>
                         
                         <button type="submit" id="submitBtn">
-                            ✨ Register Partner
+                            ✨ Register Partners
                         </button>
                     </form>
                 </div>
@@ -611,6 +616,7 @@
 
             const partner = {
                 name: document.getElementById('name').value.trim(),
+                partner_name: document.getElementById('partnerName').value.trim(),
                 email: document.getElementById('email').value.trim().toLowerCase(),
                 phone: document.getElementById('phone').value.trim() || null,
                 company: document.getElementById('company').value.trim() || null
@@ -639,7 +645,7 @@
                     if (error) throw error;
 
                     showAlert(
-                        `⚠️ Sorry! The person you're trying to register (${partner.name}) has been registered ${newCount} times. Please try to register another person! 😂`,
+                        `⚠️ Sorry! The partners you're trying to register (${partner.name} & ${partner.partner_name}) have been registered ${newCount} times. Please try to register different partners! 😂`,
                         'warning'
                     );
                 } else {
@@ -653,7 +659,7 @@
 
                     if (error) throw error;
 
-                    showAlert(`✅ Successfully registered ${partner.name}!`, 'success');
+                    showAlert(`✅ Successfully registered ${partner.name} & ${partner.partner_name}!`, 'success');
                     document.getElementById('registrationForm').reset();
                 }
 
@@ -698,7 +704,7 @@
                 container.innerHTML = partners.map(p => `
                     <div class="partner-item">
                         <h3>
-                            👤 ${escapeHtml(p.name)}
+                            👤 ${escapeHtml(p.name)} & ${escapeHtml(p.partner_name || 'N/A')}
                             ${p.registration_count > 1 ? `<span class="badge">${p.registration_count}x attempts!</span>` : ''}
                         </h3>
                         <p>📧 ${escapeHtml(p.email)}</p>
