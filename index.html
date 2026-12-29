@@ -401,8 +401,8 @@
             <p style="font-size: 1.2em;">Register your partners with duplicate detection</p>
         </div>
 
-        <!-- Setup Configuration -->
-        <div class="setup-box" id="setupBox">
+        <!-- Setup Configuration (Hidden - Auto-configured) -->
+        <div class="setup-box" id="setupBox" style="display: none;">
             <h2>
                 ⚙️ Database Configuration 
                 <span class="status-badge disconnected" id="statusBadge">Disconnected</span>
@@ -428,8 +428,8 @@
             <button onclick="connectDatabase()">🔌 Connect to Database</button>
         </div>
 
-        <!-- Main Application (Hidden until connected) -->
-        <div id="mainApp" style="display: none;">
+        <!-- Main Application -->
+        <div id="mainApp" style="display: block;">
             <!-- Statistics Dashboard -->
             <div class="card full-width">
                 <h2>📊 Dashboard Statistics</h2>
