@@ -5,12 +5,16 @@ import os
 
 app = FastAPI()
 
-@app.get("/")
+@app.get("/config")
 def get_config():
     """Return Supabase configuration for frontend."""
+    supabase_url = os.getenv("SUPABASE_URL", "")
+    supabase_key = os.getenv("SUPABASE_KEY", "")
+    
     return JSONResponse({
-        "supabaseUrl": os.getenv("SUPABASE_URL", ""),
-        "supabaseKey": os.getenv("SUPABASE_KEY", "")
+        "supabaseUrl": supabase_url,
+        "supabaseKey": supabase_key,
+        "configured": bool(supabase_url and supabase_key)
     })
 
 handler = app
