@@ -4,21 +4,29 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
-from supabase import create_client, Client
 import os
 
 # ==================== CONFIGURATION ====================
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+try:
+    SUPABASE_URL = os.getenv("SUPABASE_URL")
+    SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise ValueError(
-        "Missing Supabase credentials. Please set SUPABASE_URL and SUPABASE_KEY "
-        "as environment variables in Vercel"
-    )
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        raise ValueError(
+            "Missing Supabase credentials. Please set SUPABASE_URL and SUPABASE_KEY "
+            "as environment variables in Vercel"
+        )
 
-# Create Supabase client
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    # Import Supabase after checking credentials
+    from supabase import create_client, Client
+    
+    # Create Supabase client
+    supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+    SUPABASE_AVAILABLE = True
+except Exception as e:
+    print(f"Warning: Supabase not available: {e}")
+    supabase = None
+    SUPABASE_AVAILABLE = False
 
 # ==================== DATA MODELS ====================
 class PartnerCreate(BaseModel):
@@ -193,12 +201,13 @@ def read_root():
         "message": "Partner Registration System API",
         "version": "1.0.0",
         "status": "running",
+        "supabase_connected": SUPABASE_AVAILABLE,
         "endpoints": {
-            "POST /register": "Register a new partner",
-            "GET /partners": "Get all partners",
-            "GET /partners/{email}": "Get partner by email",
-            "GET /stats": "Get registration statistics",
-            "GET /docs": "Interactive API documentation"
+            "POST /api/register": "Register a new partner",
+            "GET /api/partners": "Get all partners",
+            "GET /api/partners/{email}": "Get partner by email",
+            "GET /api/stats": "Get registration statistics",
+            "GET /api/docs": "Interactive API documentation"
         }
     }
 
@@ -210,6 +219,11 @@ def register_partner(partner: PartnerCreate):
     If the partner already exists (by email), returns a message
     indicating duplicate registration and increments the count.
     """
+    if not SUPABASE_AVAILABLE:
+        raise HTTPException(
+            status_code=503, 
+            detail="Database not available. Please check environment variables."
+        )
     try:
         result = registration_service.register_partner(partner)
         return result
