@@ -491,10 +491,25 @@
         let supabase = null;
         let isConnected = false;
         const STORAGE_KEY = 'supabase_config';
+        
+        // Auto-configured credentials
+        const AUTO_CONFIG = {
+            url: 'https://glaknamdycwwufwhbbpz.supabase.co',
+            key: 'sb_publishable_iK6FXXBxvI_DTTKzgL1rLg_omgeNdtS'
+        };
 
         // Initialize on page load
         window.onload = function() {
-            loadSavedConfig();
+            // Try auto-config first
+            if (AUTO_CONFIG.url && AUTO_CONFIG.key) {
+                document.getElementById('supabaseUrl').value = AUTO_CONFIG.url;
+                document.getElementById('supabaseKey').value = AUTO_CONFIG.key;
+                // Hide setup box and auto-connect
+                document.getElementById('setupBox').style.display = 'none';
+                connectDatabase();
+            } else {
+                loadSavedConfig();
+            }
         };
 
         // Load saved configuration
@@ -517,8 +532,8 @@
 
         // Connect to database
         async function connectDatabase() {
-            const url = document.getElementById('supabaseUrl').value.trim();
-            const key = document.getElementById('supabaseKey').value.trim();
+            const url = document.getElementById('supabaseUrl').value.trim() || AUTO_CONFIG.url;
+            const key = document.getElementById('supabaseKey').value.trim() || AUTO_CONFIG.key;
 
             if (!url || !key) {
                 showSetupAlert('⚠️ Please enter both URL and API key', 'error');
