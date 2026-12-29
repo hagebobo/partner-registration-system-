@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/config",
+      "destination": "/api/config"
+    },
+    {
       "source": "/api/:path*",
       "destination": "/api/index"
     },

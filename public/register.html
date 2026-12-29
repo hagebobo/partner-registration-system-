@@ -338,9 +338,9 @@
         let isConfigured = false;
 
         // Initialize Supabase connection
-        function initializeSupabase() {
-            const url = document.getElementById('supabaseUrl').value.trim();
-            const key = document.getElementById('supabaseKey').value.trim();
+        function initializeSupabase(url = null, key = null) {
+            if (!url) url = document.getElementById('supabaseUrl').value.trim();
+            if (!key) key = document.getElementById('supabaseKey').value.trim();
 
             if (!url || !key) {
                 showAlert('Please enter both Supabase URL and Key', 'error', 'configSection');
@@ -369,15 +369,40 @@
             }
         }
 
-        // Load saved configuration on page load
-        window.onload = function() {
-            const savedUrl = localStorage.getItem('supabaseUrl');
-            const savedKey = localStorage.getItem('supabaseKey');
+        // Auto-load configuration from server
+        async function autoLoadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                
+                if (config.supabaseUrl && config.supabaseKey) {
+                    // Auto-connect with server credentials
+                    document.getElementById('supabaseUrl').value = config.supabaseUrl;
+                    document.getElementById('supabaseKey').value = config.supabaseKey;
+                    initializeSupabase(config.supabaseUrl, config.supabaseKey);
+                    return true;
+                }
+            } catch (error) {
+                console.log('Could not load config from server:', error);
+            }
+            return false;
+        }
 
-            if (savedUrl && savedKey) {
-                document.getElementById('supabaseUrl').value = savedUrl;
-                document.getElementById('supabaseKey').value = savedKey;
-                initializeSupabase();
+        // Load saved configuration on page load
+        window.onload = async function() {
+            // Try to auto-load from server first
+            const autoLoaded = await autoLoadConfig();
+            
+            if (!autoLoaded) {
+                // Try localStorage as fallback
+                const savedUrl = localStorage.getItem('supabaseUrl');
+                const savedKey = localStorage.getItem('supabaseKey');
+
+                if (savedUrl && savedKey) {
+                    document.getElementById('supabaseUrl').value = savedUrl;
+                    document.getElementById('supabaseKey').value = savedKey;
+                    initializeSupabase();
+                }
             }
         };
 
