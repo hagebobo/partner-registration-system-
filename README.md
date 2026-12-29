@@ -256,6 +256,21 @@ partners
 }
 ```
 
+## Deployment 🚀
+
+### Deploy to Vercel
+
+This application is ready to deploy to Vercel! See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed instructions.
+
+**Quick Deploy:**
+1. Push your code to GitHub (already done ✅)
+2. Go to [vercel.com](https://vercel.com) and sign in with GitHub
+3. Import your repository: `partner-registration-system-`
+4. Add environment variables: `SUPABASE_URL` and `SUPABASE_KEY`
+5. Click Deploy!
+
+Your API will be live at: `https://your-app.vercel.app`
+
 ## Development 🛠️
 
 ### Running Tests
