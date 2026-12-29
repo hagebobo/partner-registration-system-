@@ -623,45 +623,65 @@
             };
 
             try {
-                // Check if partner exists
-                const { data: existing, error: checkError } = await supabaseClient
+                // Check if either person is already registered (either as main person or as partner)
+                const { data: existingByName, error: nameError } = await supabaseClient
+                    .from('partners')
+                    .select('*')
+                    .or(`name.eq.${partner.name},partner_name.eq.${partner.name},name.eq.${partner.partner_name},partner_name.eq.${partner.partner_name}`);
+
+                if (existingByName && existingByName.length > 0) {
+                    // Someone is already registered
+                    const existing = existingByName[0];
+                    let registeredBy = '';
+                    
+                    if (existing.name === partner.name) {
+                        registeredBy = `${partner.name} is already registered as the main person with partner ${existing.partner_name || 'N/A'}`;
+                    } else if (existing.partner_name === partner.name) {
+                        registeredBy = `${partner.name} is already registered as a partner of ${existing.name}`;
+                    } else if (existing.name === partner.partner_name) {
+                        registeredBy = `${partner.partner_name} is already registered as the main person with partner ${existing.partner_name || 'N/A'}`;
+                    } else if (existing.partner_name === partner.partner_name) {
+                        registeredBy = `${partner.partner_name} is already registered as a partner of ${existing.name}`;
+                    }
+                    
+                    showAlert(
+                        `⚠️ No one is allowed to register more than one time!\n\n${registeredBy}\n\nRegistered on: ${new Date(existing.created_at).toLocaleDateString()}`,
+                        'error'
+                    );
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '✨ Register Partners';
+                    return;
+                }
+
+                // Check if email already exists
+                const { data: existingByEmail, error: emailError } = await supabaseClient
                     .from('partners')
                     .select('*')
                     .eq('email', partner.email)
                     .maybeSingle();
 
-                if (existing) {
-                    // Partner exists - increment count
-                    const newCount = existing.registration_count + 1;
-                    
-                    const { error } = await supabaseClient
-                        .from('partners')
-                        .update({
-                            registration_count: newCount,
-                            updated_at: new Date().toISOString()
-                        })
-                        .eq('email', partner.email);
-
-                    if (error) throw error;
-
+                if (existingByEmail) {
                     showAlert(
-                        `⚠️ Sorry! The partners you're trying to register (${partner.name} & ${partner.partner_name}) have been registered ${newCount} times. Please try to register different partners! 😂`,
-                        'warning'
+                        `⚠️ This email (${partner.email}) is already registered!\n\nRegistered by: ${existingByEmail.name} & ${existingByEmail.partner_name || 'N/A'}`,
+                        'error'
                     );
-                } else {
-                    // Register new partner
-                    const { error } = await supabaseClient
-                        .from('partners')
-                        .insert([{
-                            ...partner,
-                            registration_count: 1
-                        }]);
-
-                    if (error) throw error;
-
-                    showAlert(`✅ Successfully registered ${partner.name} & ${partner.partner_name}!`, 'success');
-                    document.getElementById('registrationForm').reset();
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '✨ Register Partners';
+                    return;
                 }
+
+                // Register new partners
+                const { error } = await supabaseClient
+                    .from('partners')
+                    .insert([{
+                        ...partner,
+                        registration_count: 1
+                    }]);
+
+                if (error) throw error;
+
+                showAlert(`✅ Successfully registered ${partner.name} & ${partner.partner_name}!`, 'success');
+                document.getElementById('registrationForm').reset();
 
                 // Reload data
                 loadPartners();
