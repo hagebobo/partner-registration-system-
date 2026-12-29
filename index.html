@@ -478,14 +478,6 @@
                 <!-- Partners List -->
                 <div class="card">
                     <h2>👥 Registered Partners</h2>
-                    <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
-                        <div style="color: #666; font-size: 0.9em;">
-                            <span id="partnerCount">0</span> partners registered
-                        </div>
-                        <button onclick="truncateTable()" style="width: auto; padding: 10px 20px; background: #ef4444; font-size: 0.9em;">
-                            🗑️ Clear All Records
-                        </button>
-                    </div>
                     <div id="partnersContainer" class="partners-list">
                         <div class="loading">Loading partners</div>
                     </div>
@@ -706,11 +698,8 @@
                             <p style="font-size: 0.9em; margin-top: 10px;">Be the first to register a partner!</p>
                         </div>
                     `;
-                    document.getElementById('partnerCount').textContent = '0';
                     return;
                 }
-
-                document.getElementById('partnerCount').textContent = partners.length;
 
                 container.innerHTML = partners.map(p => `
                     <div class="partner-item">
@@ -817,42 +806,6 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
-        }
-        
-        // Truncate table (delete all records)
-        async function truncateTable() {
-            if (!isConnected) {
-                alert('❌ Not connected to database');
-                return;
-            }
-            
-            const confirmed = confirm('⚠️ WARNING: This will DELETE ALL registered partners permanently!\n\nAre you sure you want to continue?');
-            
-            if (!confirmed) return;
-            
-            const doubleConfirm = confirm('🚨 FINAL WARNING: This action CANNOT be undone!\n\nDelete all ' + document.getElementById('partnerCount').textContent + ' partners?');
-            
-            if (!doubleConfirm) return;
-            
-            try {
-                // Delete all records from partners table
-                const { error } = await supabaseClient
-                    .from('partners')
-                    .delete()
-                    .neq('id', 0); // Delete all where id != 0 (which is all records)
-                
-                if (error) throw error;
-                
-                alert('✅ All records have been deleted successfully!');
-                
-                // Reload data
-                loadPartners();
-                loadStats();
-                
-            } catch (error) {
-                alert('❌ Error deleting records: ' + error.message);
-                console.error('Truncate error:', error);
-            }
         }
     </script>
 </body>
