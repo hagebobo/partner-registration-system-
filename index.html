@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partner Registration System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .setup-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .setup-box h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        
+        .status-badge.disconnected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-badge.connected {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .required {
+            color: #ef4444;
+        }
+        
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .alert {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .alert-success {
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 5px solid #22c55e;
+        }
+        
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 5px solid #ef4444;
+        }
+        
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 5px solid #f59e0b;
+        }
+        
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 5px solid #3b82f6;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stat-box h3 {
+            font-size: 3em;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+        
+        .stat-box p {
+            font-size: 0.95em;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .partners-list {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .partners-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .partners-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .partners-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+        
+        .partner-item {
+            background: linear-gradient(to right, #f9fafb 0%, #ffffff 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .partner-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .partner-item h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .partner-item p {
+            color: #666;
+            font-size: 0.95em;
+            margin: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: #ef4444;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 60px 20px;
+        }
+        
+        .empty-state .emoji {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        .empty-state p {
+            font-size: 1.1em;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .config-input {
+            background: #f9fafb;
+        }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="emoji">🤝</div>
+            <h1>Partner Registration System</h1>
+            <p style="font-size: 1.2em;">Register your partners with duplicate detection</p>
+        </div>
+
+        <!-- Setup Configuration -->
+        <div class="setup-box" id="setupBox">
+            <h2>
+                ⚙️ Database Configuration 
+                <span class="status-badge disconnected" id="statusBadge">Disconnected</span>
+            </h2>
+            
+            <div id="setupAlert"></div>
+            
+            <div class="form-group">
+                <label>Supabase Project URL <span class="required">*</span></label>
+                <input type="text" id="supabaseUrl" class="config-input" 
+                       placeholder="https://your-project.supabase.co"
+                       value="https://glaknamdycwwufwhbbpz.supabase.co">
+                <div class="help-text">Your Supabase project URL</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Supabase Anon Key <span class="required">*</span></label>
+                <input type="password" id="supabaseKey" class="config-input" 
+                       placeholder="eyJ...">
+                <div class="help-text">Get from: Settings → API → anon public key</div>
+            </div>
+            
+            <button onclick="connectDatabase()">🔌 Connect to Database</button>
+        </div>
+
+        <!-- Main Application (Hidden until connected) -->
+        <div id="mainApp" style="display: none;">
+            <!-- Statistics Dashboard -->
+            <div class="card full-width">
+                <h2>📊 Dashboard Statistics</h2>
+                <div id="statsContainer" class="loading">Loading statistics</div>
+            </div>
+
+            <div class="main-content">
+                <!-- Registration Form -->
+                <div class="card">
+                    <h2>➕ Register New Partner</h2>
+                    
+                    <div id="alertContainer"></div>
+                    
+                    <form id="registrationForm" onsubmit="registerPartner(event)">
+                        <div class="form-group">
+                            <label>Full Name <span class="required">*</span></label>
+                            <input type="text" id="name" required placeholder="John Doe">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Email Address <span class="required">*</span></label>
+                            <input type="email" id="email" required placeholder="john@example.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="phone" placeholder="+1 (234) 567-8900">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Company Name</label>
+                            <input type="text" id="company" placeholder="Acme Corporation">
+                        </div>
+                        
+                        <button type="submit" id="submitBtn">
+                            ✨ Register Partner
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Partners List -->
+                <div class="card">
+                    <h2>👥 Registered Partners</h2>
+                    <div id="partnersContainer" class="partners-list">
+                        <div class="loading">Loading partners</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>😂 This system will hilariously reject duplicate partner registrations!</p>
+            <p style="margin-top: 10px; opacity: 0.7;">Built with HTML, JavaScript & Supabase</p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let supabase = null;
+        let isConnected = false;
+        const STORAGE_KEY = 'supabase_config';
+
+        // Initialize on page load
+        window.onload = function() {
+            loadSavedConfig();
+        };
+
+        // Load saved configuration
+        function loadSavedConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const config = JSON.parse(saved);
+                    document.getElementById('supabaseUrl').value = config.url || '';
+                    document.getElementById('supabaseKey').value = config.key || '';
+                    
+                    if (config.url && config.key) {
+                        connectDatabase();
+                    }
+                }
+            } catch (error) {
+                console.log('No saved configuration found');
+            }
+        }
+
+        // Connect to database
+        async function connectDatabase() {
+            const url = document.getElementById('supabaseUrl').value.trim();
+            const key = document.getElementById('supabaseKey').value.trim();
+
+            if (!url || !key) {
+                showSetupAlert('⚠️ Please enter both URL and API key', 'error');
+                return;
+            }
+
+            try {
+                // Create Supabase client
+                supabase = window.supabase.createClient(url, key);
+                
+                // Test connection by fetching data
+                showSetupAlert('🔄 Testing connection...', 'info');
+                const { data, error } = await supabase.from('partners').select('count');
+                
+                if (error) {
+                    throw new Error(error.message);
+                }
+
+                // Connection successful
+                isConnected = true;
+                
+                // Save configuration
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ url, key }));
+                
+                // Update UI
+                document.getElementById('statusBadge').textContent = 'Connected';
+                document.getElementById('statusBadge').className = 'status-badge connected';
+                document.getElementById('setupBox').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                
+                // Load data
+                loadPartners();
+                loadStats();
+                
+                // Start auto-refresh
+                setInterval(() => {
+                    if (isConnected) {
+                        loadPartners();
+                        loadStats();
+                    }
+                }, 10000);
+
+            } catch (error) {
+                showSetupAlert('❌ Connection failed: ' + error.message, 'error');
+                isConnected = false;
+            }
+        }
+
+        // Register a partner
+        async function registerPartner(event) {
+            event.preventDefault();
+
+            if (!isConnected) {
+                showAlert('❌ Not connected to database', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Registering...';
+
+            const partner = {
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim().toLowerCase(),
+                phone: document.getElementById('phone').value.trim() || null,
+                company: document.getElementById('company').value.trim() || null
+            };
+
+            try {
+                // Check if partner exists
+                const { data: existing, error: checkError } = await supabase
+                    .from('partners')
+                    .select('*')
+                    .eq('email', partner.email)
+                    .maybeSingle();
+
+                if (existing) {
+                    // Partner exists - increment count
+                    const newCount = existing.registration_count + 1;
+                    
+                    const { error } = await supabase
+                        .from('partners')
+                        .update({
+                            registration_count: newCount,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq('email', partner.email);
+
+                    if (error) throw error;
+
+                    showAlert(
+                        `⚠️ Sorry! The person you're trying to register (${partner.name}) has been registered ${newCount} times. Please try to register another person! 😂`,
+                        'warning'
+                    );
+                } else {
+                    // Register new partner
+                    const { error } = await supabase
+                        .from('partners')
+                        .insert([{
+                            ...partner,
+                            registration_count: 1
+                        }]);
+
+                    if (error) throw error;
+
+                    showAlert(`✅ Successfully registered ${partner.name}!`, 'success');
+                    document.getElementById('registrationForm').reset();
+                }
+
+                // Reload data
+                loadPartners();
+                loadStats();
+
+            } catch (error) {
+                showAlert('❌ Error: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '✨ Register Partner';
+            }
+        }
+
+        // Load partners list
+        async function loadPartners() {
+            if (!isConnected) return;
+
+            const container = document.getElementById('partnersContainer');
+            container.innerHTML = '<div class="loading">Loading partners</div>';
+
+            try {
+                const { data: partners, error } = await supabase
+                    .from('partners')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (partners.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="emoji">📭</div>
+                            <p>No partners registered yet</p>
+                            <p style="font-size: 0.9em; margin-top: 10px;">Be the first to register a partner!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = partners.map(p => `
+                    <div class="partner-item">
+                        <h3>
+                            👤 ${escapeHtml(p.name)}
+                            ${p.registration_count > 1 ? `<span class="badge">${p.registration_count}x attempts!</span>` : ''}
+                        </h3>
+                        <p>📧 ${escapeHtml(p.email)}</p>
+                        ${p.phone ? `<p>📱 ${escapeHtml(p.phone)}</p>` : ''}
+                        ${p.company ? `<p>🏢 ${escapeHtml(p.company)}</p>` : ''}
+                        <p style="color: #999; font-size: 0.85em; margin-top: 8px;">
+                            🗓️ Registered: ${new Date(p.created_at).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'short', 
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            })}
+                        </p>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state">❌ Error: ${error.message}</div>`;
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            if (!isConnected) return;
+
+            const container = document.getElementById('statsContainer');
+
+            try {
+                const { data: partners, error } = await supabase
+                    .from('partners')
+                    .select('*');
+
+                if (error) throw error;
+
+                const totalPartners = partners.length;
+                const totalAttempts = partners.reduce((sum, p) => sum + p.registration_count, 0);
+                const duplicates = partners.filter(p => p.registration_count > 1).length;
+
+                container.innerHTML = `
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <h3>${totalPartners}</h3>
+                            <p>Total Partners</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>${totalAttempts}</h3>
+                            <p>Registration Attempts</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>${duplicates}</h3>
+                            <p>Duplicate Attempts</p>
+                        </div>
+                    </div>
+                `;
+
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state">❌ Error loading stats</div>`;
+            }
+        }
+
+        // Show alert in registration form
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            setTimeout(() => {
+                alert.classList.remove('show');
+                setTimeout(() => alert.remove(), 300);
+            }, 6000);
+        }
+
+        // Show alert in setup box
+        function showSetupAlert(message, type = 'success') {
+            const container = document.getElementById('setupAlert');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            
+            container.innerHTML = '';
+            container.appendChild(alert);
+
+            if (type !== 'info') {
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    setTimeout(() => alert.remove(), 300);
+                }, 5000);
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
