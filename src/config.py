@@ -1,0 +1,14 @@
+"""Configuration module for Supabase connection."""
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_KEY = os.getenv("SUPABASE_KEY")
+
+if not SUPABASE_URL or not SUPABASE_KEY:
+    raise ValueError(
+        "Missing Supabase credentials. Please set SUPABASE_URL and SUPABASE_KEY in .env file"
+    )
